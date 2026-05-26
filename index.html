@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menstrual Hygiene Day Inter-House Quiz</title>
+    <style>
+        :root {
+            --bg-color: #0f0a0d;
+            --card-bg: #1c1216;
+            --accent-color: #ff4a75;
+            --accent-glow: rgba(255, 74, 117, 0.3);
+            --text-color: #f5ebf0;
+            --red-house: #ff4444;
+            --blue-house: #33b5e5;
+            --green-house: #00c851;
+            --yellow-house: #ffbb33;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 95vh;
+            justify-content: space-between;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Decorative Theme Background elements */
+        body::before {
+            content: "🩸";
+            position: absolute;
+            font-size: 14rem;
+            opacity: 0.03;
+            top: -20px;
+            left: -30px;
+            pointer-events: none;
+        }
+        body::after {
+            content: "🌸";
+            position: absolute;
+            font-size: 12rem;
+            opacity: 0.03;
+            bottom: -20px;
+            right: -30px;
+            pointer-events: none;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 15px 30px;
+            border-radius: 12px;
+            border-bottom: 3px solid var(--accent-color);
+            box-shadow: 0 4px 20px var(--accent-glow);
+            z-index: 10;
+        }
+
+        .round-btn {
+            background: #2b1820;
+            color: white;
+            border: 1px solid #422430;
+            padding: 10px 20px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .round-btn.active {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px var(--accent-color);
+        }
+
+        .arena {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+            background: rgba(28, 18, 22, 0.65);
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+            border: 1px solid #422430;
+            position: relative;
+            padding: 40px;
+            text-align: center;
+            z-index: 5;
+        }
+
+        .meta-info {
+            font-size: 1.2rem;
+            color: #bfa3b0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .display-container {
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            max-width: 900px;
+        }
+
+        .question-display {
+            font-size: 2.3rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .answer-display {
+            margin-top: 20px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffb3c6;
+            background: rgba(255, 74, 117, 0.15);
+            padding: 10px 25px;
+            border-radius: 8px;
+            border: 1px dashed var(--accent-color);
+            display: none;
+        }
+
+        .blur {
+            filter: blur(14px);
+            opacity: 0.15;
+            user-select: none;
+        }
+
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            background: #2b1820;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #422430;
+        }
+
+        .control-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+        .control-btn:active { transform: scale(0.96); }
+
+        .btn-reveal { background: #58a6ff; color: white; }
+        .btn-answer { background: #af52de; color: white; }
+        .btn-success { background: var(--green-house); color: white; }
+        .btn-partial { background: var(--yellow-house); color: #0d1117; }
+        .btn-danger { background: var(--red-house); color: white; }
+
+        .timer-box {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            font-family: monospace;
+            background: #2b1820;
+            width: 90px;
+            height: 90px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            border: 4px solid var(--accent-color);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+        
+        .timer-box.warning {
+            color: var(--red-house);
+            border-color: var(--red-house);
+            animation: pulse 0.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); } to { transform: scale(1.08); }
+        }
+
+        .leaderboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            z-index: 10;
+        }
+
+        .house-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #38222a;
+            text-align: center;
+            position: relative;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .house-card.active-turn {
+            border: 2px solid white;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .house-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .house-card.red .house-name { color: var(--red-house); }
+        .house-card.blue .house-name { color: var(--blue-house); }
+        .house-card.green .house-name { color: var(--green-house); }
+        .house-card.yellow .house-name { color: var(--yellow-house); }
+
+        .score-bar {
+            background: #2b1820;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .score-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease-out;
+        }
+
+        .red .score-fill { background: var(--red-house); }
+        .blue .score-fill { background: var(--blue-house); }
+        .green .score-fill { background: var(--green-house); }
+        .yellow .score-fill { background: var(--yellow-house); }
+
+        .score-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            font-family: monospace;
+        }
+        
+        .criteria-box {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9rem;
+            color: #bfa3b0;
+            margin-top: 15px;
+        }
+        .criteria-box span {
+            background: #2b1820;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        /* Confetti Elements Particle Style */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: var(--accent-color);
+            position: absolute;
+            top: -10px;
+            z-index: 100;
+            border-radius: 50%;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2 style="margin:0; color: var(--accent-color); display: flex; align-items: center; gap: 10px;">
+            <span>🩸</span> MH Day Quiz Arena 
+            <span style="font-size: 0.9rem; background: rgba(255,74,117,0.2); padding: 4px 10px; border-radius: 20px; color: #ff9cb5;">Break The Stigma</span>
+        </h2>
+        <div style="display:flex; gap: 10px;">
+            <button class="round-btn active" onclick="switchRound(1)">Round 1: 15-Q House Run</button>
+            <button class="round-btn" onclick="switchRound(2)">Round 2: Rapid Buzzer</button>
+            <button class="round-btn" onclick="switchRound(3)">Round 3: Speak Up</button>
+        </div>
+    </header>
+
+    <div class="arena" id="arena">
+        <div class="timer-box" id="timer">--</div>
+        <div class="meta-info" id="meta-info">Round 1 • Ready</div>
+        
+        <div class="display-container">
+            <div class="question-display blur" id="question-text">
+                Click "Reveal Question" to uncover the prompt.
+            </div>
+            <div class="answer-display" id="answer-text">
+                ANSWER TARGET
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="control-btn btn-reveal" onclick="revealQuestion()">👁️ Reveal Question</button>
+            <button class="control-btn btn-answer" onclick="revealAnswer()">🔑 Reveal Answer</button>
+            <button class="control-btn btn-reveal" onclick="nextQuestion()">➡️ Next Question</button>
+            <div style="border-left: 2px solid #422430; margin: 0 10px;"></div>
+            <button class="control-btn btn-success" id="btn-correct" onclick="handleScore('correct')">Correct</button>
+            <button class="control-btn btn-partial" id="btn-audience" onclick="handleScore('audience')">Audience Correct</button>
+            <button class="control-btn btn-danger" id="btn-wrong" onclick="handleScore('wrong')">Incorrect / Pass</button>
+        </div>
+        
+        <div class="criteria-box" id="criteria-display" style="display:none;">
+            <span>Confidence (5)</span> <span>Clarity (5)</span> <span>Awareness (5)</span> <span>Communication (5)</span> <span>Creativity (5)</span>
+        </div>
+    </div>
+
+    <div class="leaderboard">
+        <div class="house-card red active-turn" id="card-red" onclick="selectHouse('red')">
+            <div class="house-name">🔴 RED HOUSE</div>
+            <div class="score-bar"><div class="score-fill" id="bar-red"></div></div>
+            <div class="score-text" id="score-red">00</div>
+        </div>
+        <div class="house-card blue" id="card-blue" onclick="selectHouse('blue')">
+            <div class="house-name">🔵 BLUE HOUSE</div>
+            <div class="score-bar"><div class="score-fill" id="bar-blue"></div></div>
+            <div class="score-text" id="score-blue">00</div>
+        </div>
+        <div class="house-card green" id="card-green" onclick="selectHouse('green')">
+            <div class="house-name">🟢 GREEN HOUSE</div>
+            <div class="score-bar"><div class="score-fill" id="bar-green"></div></div>
+            <div class="score-text" id="score-green">00</div>
+        </div>
+        <div class="house-card yellow" id="card-yellow" onclick="selectHouse('yellow')">
+            <div class="house-name">🟡 YELLOW HOUSE</div>
+            <div class="score-bar"><div class="score-fill" id="bar-yellow"></div></div>
+            <div class="score-text" id="score-yellow">00</div>
+        </div>
+    </div>
+
+    <script>
+        // Web Audio Synthesizer Engine (No physical audio files required)
+        const AudioEngine = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+            playCorrect() {
+                this.init();
+                let now = this.ctx.currentTime;
+                let osc1 = this.ctx.createOscillator();
+                let osc2 = this.ctx.createOscillator();
+                let gain = this.ctx.createGain();
+                
+                osc1.type = 'triangle'; osc2.type = 'sine';
+                osc1.frequency.setValueAtTime(523.25, now); // C5
+                osc1.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                osc1.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                osc1.frequency.setValueAtTime(1046.50, now + 0.3); // C6
+                
+                osc2.frequency.setValueAtTime(261.63, now); // C4
+                osc2.frequency.setValueAtTime(523.25, now + 0.2); // C5
+
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+                
+                osc1.connect(gain); osc2.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc1.start(now); osc2.start(now);
+                osc1.stop(now + 0.6); osc2.stop(now + 0.6);
+            },
+            playWrong() {
+                this.init();
+                let now = this.ctx.currentTime;
+                let osc = this.ctx.createOscillator();
+                let gain = this.ctx.createGain();
+                
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(110, now + 0.4);
+                
+                gain.gain.setValueAtTime(0.4, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.4);
+                
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            },
+            playBuzzer() {
+                this.init();
+                let now = this.ctx.currentTime;
+                let osc1 = this.ctx.createOscillator();
+                let osc2 = this.ctx.createOscillator();
+                let gain = this.ctx.createGain();
+                
+                osc1.type = 'square'; osc2.type = 'sawtooth';
+                osc1.frequency.setValueAtTime(220, now);
+                osc2.frequency.setValueAtTime(223, now); // Detuned for gritty buzz
+                
+                gain.gain.setValueAtTime(0.4, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.8);
+                
+                osc1.connect(gain); osc2.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc1.start(now); osc2.start(now);
+                osc1.stop(now + 0.8); osc2.stop(now + 0.8);
+            }
+        };
+
+        // Complete 15 Question Matrix for Round 1, plus Round 2 & 3 pools
+        const database = {
+            round1: [
+                { category: "BIOLOGY", q: "True or False: Menstruation is the shedding of the uterine lining (endometrium).", a: "True" },
+                { category: "MYTHS VS FACTS", q: "Myth or Fact: Exercising or stretching during a period causes internal damage.", a: "Myth (Gentle exercise actually relieves cramps)" },
+                { category: "NUTRITION", q: "Which core mineral is lost during menstrual bleeding and should be replenished with spinach or lentils?", a: "Iron" },
+                { category: "HYGIENE", q: "What is the maximum safe threshold time recommended to wear a single single-use sanitary pad?", a: "4 to 6 hours" },
+                { category: "BIOLOGY", q: "What is the average duration count of a standard, healthy menstrual cycle window?", a: "28 days (21-35 days is normal)" },
+                { category: "HYGIENE", q: "True or False: Washing reusable cloth pads with plain cold water without soap kills bacteria completely.", a: "False (Soap and sunlight drying are mandatory)" },
+                { category: "MYTHS VS FACTS", q: "Myth or Fact: Sour foods like lemons or pickles can stop or freeze your period flow instantly.", a: "Myth" },
+                { category: "BIOLOGY", q: "Which chemical group or 'messengers' inside the body control the timeline of the cycle?", a: "Hormones (Estrogen and Progesterone)" },
+                { category: "SITUATIONAL", q: "What eco-friendly, bell-shaped reusable device collects fluid instead of absorbing it?", a: "Menstrual Cup" },
+                { category: "NUTRITION", q: "Which vitamin helps your body absorb iron efficiently from your meals?", a: "Vitamin C" },
+                { category: "BIOLOGY", q: "What is the medical name for the temporary physical and emotional symptoms felt right before a period starts?", a: "PMS (Premenstrual Syndrome)" },
+                { category: "HYGIENE", q: "True or False: It is unhealthy and dangerous to take a full warm bath during your period.", a: "False (It helps relax muscles and maintains hygiene)" },
+                { category: "SOCIAL AWARENESS", q: "What global annual calendar date is celebrated worldwide as Menstrual Hygiene Day?", a: "May 28th" },
+                { category: "BIOLOGY", q: "What is the official medical term for the very first period a young person experiences?", a: "Menarche" },
+                { category: "SOCIAL AWARENESS", q: "What term describes the system issue where students miss school because they cannot afford sanitary products?", a: "Period Poverty" }
+            ],
+            round2: [
+                { category: "BUZZER SPEED", q: "What clean, flexible medical material is a standard menstrual cup crafted from?", a: "Medical-grade Silicone" },
+                { category: "TRUE OR FALSE", q: "True or False: Menstruation happens in all mammalian species without exception.", a: "False (Only humans and a few primates/mammals do)" },
+                { category: "ANATOMY", q: "Which pear-shaped muscular organ inside the pelvic region hosts the cycle process?", a: "Uterus (Womb)" }
+            ],
+            round3: [
+                { category: "SPEAK UP PROMPT", q: "Present a 2-minute actionable plan on how your school can support students by eliminating shame and providing resources.", a: "Evaluation based on Confidence, Clarity, and Empathy" }
+            ]
+        };
+
+        let currentRound = 1;
+        let questionIndex = 0;
+        let activeHouse = 'red';
+        let scores = { red: 0, blue: 0, green: 0, yellow: 0 };
+        let timerInterval;
+
+        function updateScoreboard() {
+            const houses = ['red', 'blue', 'green', 'yellow'];
+            houses.forEach(h => {
+                document.getElementById(`score-${h}`).innerText = scores[h].toString().padStart(2, '0');
+                let percentage = Math.max(0, Math.min((scores[h] / 150) * 100, 100));
+                document.getElementById(`bar-${h}`).style.width = percentage + '%';
+            });
+        }
+
+        function switchRound(roundNum) {
+            currentRound = roundNum;
+            questionIndex = 0;
+            clearInterval(timerInterval);
+            document.getElementById('timer').innerText = '--';
+            document.getElementById('timer').classList.remove('warning');
+            
+            document.querySelectorAll('.round-btn').forEach((b, idx) => {
+                b.classList.toggle('active', idx === (roundNum - 1));
+            });
+
+            if(roundNum === 1) {
+                document.getElementById('criteria-display').style.display = 'none';
+                document.getElementById('btn-audience').innerText = "Audience Correct (+5)";
+                document.getElementById('btn-wrong').innerText = "Incorrect (0)";
+                document.getElementById('btn-correct').innerText = "Correct (+10)";
+                selectHouse('red');
+            } else if(roundNum === 2) {
+                document.getElementById('criteria-display').style.display = 'none';
+                document.getElementById('btn-audience').innerText = "Audience Rebound (+5)";
+                document.getElementById('btn-wrong').innerText = "Wrong Answer (-5)";
+                document.getElementById('btn-correct').innerText = "Correct (+5)";
+                clearHouseSelection();
+                document.getElementById('meta-info').innerText = "Round 2 • Open Rapid Buzzer Phase";
+            } else if(roundNum === 3) {
+                document.getElementById('criteria-display').style.display = 'flex';
+                document.getElementById('btn-audience').innerText = "Give 15 Marks";
+                document.getElementById('btn-wrong').innerText = "Give 10 Marks";
+                document.getElementById('btn-correct').innerText = "Give 25 (Perfect)";
+                selectHouse('red');
+            }
+            loadQuestion();
+        }
+
+        function selectHouse(color) {
+            if(currentRound === 2) return; 
+            activeHouse = color;
+            document.querySelectorAll('.house-card').forEach(c => c.classList.remove('active-turn'));
+            document.getElementById(`card-${color}`).classList.add('active-turn');
+            
+            if(currentRound === 1) {
+                document.getElementById('meta-info').innerText = `Round 1 • ${color.toUpperCase()} HOUSE STREAK (Q ${questionIndex + 1}/15)`;
+            } else if(currentRound === 3) {
+                document.getElementById('meta-info').innerText = `Round 3 • Presentation: ${color.toUpperCase()} HOUSE`;
+            }
+        }
+
+        function clearHouseSelection() {
+            document.querySelectorAll('.house-card').forEach(c => c.classList.remove('active-turn'));
+        }
+
+        function loadQuestion() {
+            let roundKey = 'round' + currentRound;
+            let currentPool = database[roundKey];
+            
+            document.getElementById('answer-text').style.display = 'none';
+            
+            if(questionIndex >= currentPool.length) {
+                document.getElementById('question-text').innerText = "🏁 All current pool questions answered. Switch houses or rounds!";
+                document.getElementById('question-text').classList.remove('blur');
+                return;
+            }
+
+            let qData = currentPool[questionIndex];
+            if(currentRound === 1) {
+                document.getElementById('meta-info').innerText = `Round 1 [${qData.category}] • ${activeHouse.toUpperCase()} HOUSE (Q ${questionIndex + 1}/15)`;
+            } else if (currentRound === 2) {
+                document.getElementById('meta-info').innerText = `Round 2 [${qData.category}] • First to Buzz!`;
+            } else {
+                document.getElementById('meta-info').innerText = `Round 3 • ${activeHouse.toUpperCase()} HOUSE Presentation`;
+            }
+            
+            document.getElementById('question-text').innerText = qData.q;
+            document.getElementById('answer-text').innerText = "Answer: " + qData.a;
+            document.getElementById('question-text').classList.add('blur');
+        }
+
+        function revealQuestion() {
+            document.getElementById('question-text').classList.remove('blur');
+            
+            if(currentRound === 1) {
+                startTimer(30, () => {
+                    AudioEngine.playBuzzer();
+                    document.getElementById('question-text').innerText = "⏱️ Time's Up for the House!";
+                });
+            } else if(currentRound === 2) {
+                startTimer(5, () => {
+                    AudioEngine.playBuzzer();
+                    document.getElementById('question-text').innerText = "⏱️ Time's Up! No team managed to buzz in.";
+                });
+            } else if(currentRound === 3) {
+                startTimer(120, () => {
+                    AudioEngine.playBuzzer();
+                }); 
+            }
+        }
+
+        function revealAnswer() {
+            document.getElementById('answer-text').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            questionIndex++;
+            loadQuestion();
+            clearInterval(timerInterval);
+            document.getElementById('timer').innerText = '--';
+            document.getElementById('timer').classList.remove('warning');
+        }
+
+        function startTimer(seconds, onComplete = null) {
+            clearInterval(timerInterval);
+            let timeLeft = seconds;
+            document.getElementById('timer').innerText = timeLeft;
+            document.getElementById('timer').classList.remove('warning');
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').innerText = timeLeft;
+                
+                if(timeLeft <= 5) {
+                    document.getElementById('timer').classList.add('warning');
+                }
+                
+                if(timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    if(onComplete) onComplete();
+                }
+            }, 1000);
+        }
+
+        function triggerCelebration() {
+            AudioEngine.playCorrect();
+            // Generate visual viewport confetti bursts
+            for (let i = 0; i < 100; i++) {
+                let confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                
+                // Mix typical festive colors with theme specific pinks/reds
+                const colors = ['#ff4a75', '#ffb3c6', '#ff4444', '#ffbb33', '#ffffff'];
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // Varied sizes
+                let size = Math.random() * 8 + 6;
+                confetti.style.width = size + 'px';
+                confetti.style.height = size + 'px';
+
+                document.body.appendChild(confetti);
+                
+                // Cleanup node elements after animation complete
+                setTimeout(() => confetti.remove(), 5000);
+            }
+        }
+
+        function handleScore(outcome) {
+            if (outcome === 'wrong') {
+                AudioEngine.playWrong();
+            }
+
+            if(currentRound === 1) {
+                if(outcome === 'correct') {
+                    scores[activeHouse] += 10;
+                    triggerCelebration();
+                }
+                if(outcome === 'audience') scores[activeHouse] += 5;
+                
+                // Stays on the SAME house until next question is manually clicked or 15 finishes
+            } else if(currentRound === 2) {
+                let target = prompt("Which house buzzed/answered? (red, blue, green, yellow)").toLowerCase().trim();
+                if(scores.hasOwnProperty(target)) {
+                    if(outcome === 'correct') {
+                        scores[target] += 5;
+                        triggerCelebration();
+                    }
+                    if(outcome === 'wrong') scores[target] -= 5;
+                    if(outcome === 'audience') scores[target] += 5;
+                }
+            } else if(currentRound === 3) {
+                if(outcome === 'correct') { scores[activeHouse] += 25; triggerCelebration(); }
+                if(outcome === 'audience') scores[activeHouse] += 15;
+                if(outcome === 'wrong') scores[activeHouse] += 10;
+                
+                const order = ['red', 'blue', 'green', 'yellow'];
+                let nextIdx = (order.indexOf(activeHouse) + 1) % 4;
+                selectHouse(order[nextIdx]);
+            }
+            updateScoreboard();
+        }
+        
+        // Initialize App UI
+        updateScoreboard();
+        loadQuestion();
+    </script>
+</body>
+</html>
